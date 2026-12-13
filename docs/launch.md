@@ -29,7 +29,7 @@ Fill in the repo URL and your handle.
 > The regex baseline cannot answer any of those: a removal is an absence, and you cannot
 > retrieve a diff you never computed.
 >
-> Repo: <your repo>
+> Repo: https://github.com/par4987/sap-help-atlas
 > #BuiltWithSavant #contest
 
 ## 90-second demo script
@@ -64,6 +64,6 @@ Fill in the repo URL and your handle.
 > app names, transactions and topic citations. No retrieval: a removed feature is an absence,
 > and an absence cannot be retrieved.
 
-**Repo:** <your public repo URL>
+**Repo:** https://github.com/par4987/sap-help-atlas
 
 **X post:** <your post URL>
