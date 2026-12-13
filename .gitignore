@@ -1,0 +1,11 @@
+# SAP Help corpus: fetched locally, never committed (SAP's content, not ours).
+corpus/
+knowledge/
+answers/
+scratch/
+
+# Python
+__pycache__/
+*.pyc
+.env
+.venv/
