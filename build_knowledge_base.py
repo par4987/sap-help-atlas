@@ -27,7 +27,6 @@ sys.path.insert(0, str(ROOT.parent / "dangling"))
 from dangling.ingest import Document, load_documents  # noqa: E402
 
 META_RE = re.compile(r"^- (Version|Source|File path): .*$", re.MULTILINE)
-VERSION_DIR_RE = re.compile(r"^(?P<library>.+)-(?P<year>\d{4})\.(?P<fps>\d{3})$")
 
 
 def topic_key(text: str) -> str:
@@ -62,13 +61,23 @@ def normalized_lines(text: str) -> list[str]:
     return lines
 
 
+def natural_key(label: str) -> list[tuple[int, object]]:
+    return [
+        (0, int(part)) if part.isdigit() else (1, part.lower())
+        for part in re.split(r"(\d+)", label)
+        if part
+    ]
+
+
 def discover_versions(corpus_root: Path, library: str) -> list[tuple[str, Path]]:
     versions = []
-    for directory in sorted(corpus_root.glob(f"{library}-*")):
-        match = VERSION_DIR_RE.match(directory.name)
-        if match:
-            versions.append((directory.name.split("-", 1)[1], directory))
-    versions.sort(key=lambda item: tuple(int(part) for part in item[0].split(".")))
+    for directory in corpus_root.rglob(f"{library}-*"):
+        version = directory.name[len(library) + 1:]
+        # A hyphen means the folder belongs to a longer library name (SD vs SD-SLS);
+        # a folder without crawled topics is a product folder, not a version.
+        if directory.is_dir() and "-" not in version and any(directory.glob("*.md")):
+            versions.append((version, directory))
+    versions.sort(key=lambda item: natural_key(item[0]))
     return versions
 
 
@@ -82,7 +91,7 @@ def load_version(directory: Path) -> "dict[str, Document]":
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--corpus", default=str(ROOT / "corpus" / "SAP_EXTENDED_WAREHOUSE_MANAGEMENT"))
+    parser.add_argument("--corpus", default=str(ROOT / "corpus"))
     parser.add_argument("--library", default="EWM")
     parser.add_argument("--out", default=str(ROOT / "knowledge"))
     parser.add_argument(
@@ -95,8 +104,8 @@ def main() -> int:
     args = parser.parse_args()
 
     versions = discover_versions(Path(args.corpus), args.library)
-    if len(versions) < 2:
-        print(f"error: need at least two crawled versions under {args.corpus}", file=sys.stderr)
+    if not versions:
+        print(f"error: no crawled versions under {args.corpus}", file=sys.stderr)
         return 1
 
     print(f"versions: {[version for version, _ in versions]}")
@@ -105,7 +114,10 @@ def main() -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     first, last = loaded[0][0], loaded[-1][0]
-    target = out_dir / f"{args.library}-cumulative-{first}-to-{last}.md"
+    if len(versions) == 1:
+        target = out_dir / f"{args.library}-complete-{first}.md"
+    else:
+        target = out_dir / f"{args.library}-cumulative-{first}-to-{last}.md"
 
     lines: list[str] = []
     lines += [

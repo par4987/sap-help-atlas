@@ -125,7 +125,14 @@ the version for every claim."""
 
 
 def available_versions(root: Path, library: str) -> dict[str, Path]:
-    return {directory.name.split("-", 1)[1]: directory for directory in sorted(root.glob(f"{library}-*"))}
+    versions = {}
+    for directory in sorted(root.rglob(f"{library}-*")):
+        version = directory.name[len(library) + 1:]
+        # A hyphen means the folder belongs to a longer library name (SD vs SD-SLS);
+        # a folder without crawled topics is a product folder, not a version.
+        if directory.is_dir() and "-" not in version and any(directory.glob("*.md")):
+            versions[version] = directory
+    return versions
 
 
 def slugify(text: str, limit: int = 40) -> str:
@@ -149,7 +156,7 @@ def main() -> int:
     parser.add_argument("--to", dest="to_version", default=None, help="Newer version for an upgrade question.")
     parser.add_argument("--cumulative", action="store_true", help="Use the cumulative knowledge document (all versions).")
     parser.add_argument("--library", default="EWM")
-    parser.add_argument("--corpus-root", default=str(ROOT / "corpus" / "SAP_EXTENDED_WAREHOUSE_MANAGEMENT"))
+    parser.add_argument("--corpus-root", default=str(ROOT / "corpus"))
     parser.add_argument("--list-versions", action="store_true", help="List crawled versions and exit.")
     parser.add_argument("--effort", default="high", choices=["low", "high", "max"])
     parser.add_argument("--max-tokens", type=int, default=16_000)

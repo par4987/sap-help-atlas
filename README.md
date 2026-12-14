@@ -65,10 +65,41 @@ shows what has been crawled.
 
 | File | What it does |
 | --- | --- |
-| `crawl_sap_help.py` | Crawls the complete HTML library of every release into `corpus/<product>/EWM-<version>/` with a `_toc.json` per release. Resumable, concurrent, polite. |
-| `build_knowledge_base.py` | Builds `knowledge/EWM-cumulative-<first>-to-<last>.md`: the oldest release complete, then per release the added topics in full, changed topics as diffs, removed topics by title. Base + deltas reconstructs any version exactly. |
+| `crawl_sap_help.py` | Crawls the complete HTML library of every release into `corpus/<product>/<LIBRARY>-<version>/` with a `_toc.json` and `_missing.json` per release. Resumable, concurrent, polite. |
+| `modules.json` | Catalog of documentation sets: one entry per library with its numeric deliverable id and seed page. |
+| `crawl_modules.py` | Driver: crawls (and optionally indexes) every module in the catalog. |
+| `build_knowledge_base.py` | Builds `knowledge/<LIBRARY>-cumulative-<first>-to-<last>.md`: the oldest release complete, then per release the added topics in full, changed topics as diffs, removed topics by title. Base + deltas reconstructs any version exactly. |
 | `ask_sap_help.py` | The CLI: selects versions, builds the question, packs the corpus, calls Savant, saves the answer with its usage. |
 | `fetch_sap_help.py` | Downloads the curated PDF guides of a product page (master guide, operations guide, security guide...). |
+
+## Multiple modules
+
+Each documentation set gets its own library folder, its own corpus and its own knowledge document:
+
+```bash
+# register a module: product, numeric deliverable id, seed page (from one captured request)
+# then crawl + index it
+python sap-help-atlas/crawl_modules.py --modules MM,QM --latest --build-knowledge
+
+# a discovery run over every module in the catalog
+python sap-help-atlas/crawl_modules.py --all --latest --dry-run
+
+# ask about one module
+python sap-help-atlas/ask_sap_help.py --library QM --topic inspection lot
+
+# ask across modules (up to ~3M tokens per request)
+python sap-help-atlas/ask_sap_help.py --corpus corpus/MM/MM-6.18.latest \
+    --corpus corpus/EWM/EWM-2025.002 --topic "goods receipt to putaway integration"
+```
+
+`--identify` tells you what a captured deliverable id is:
+
+```bash
+python sap-help-atlas/crawl_sap_help.py --deliverable 23795380 --seed 28dbf75305610114e10000000a174cb4.html --identify
+# title: Quality Management (QM) | version: 6.18.latest | topics: 794
+```
+
+A documentation set is identified by a numeric deliverable id that no public endpoint exposes: it only appears in the browser's `pagecontent` request. One captured URL per set is enough - the crawler resolves every release of it from there.
 
 ## How the Help Portal API works
 

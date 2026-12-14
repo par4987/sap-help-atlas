@@ -1,0 +1,84 @@
+{
+  "_comment": "One entry per documentation set. `deliverable` and `seed` come from a single captured pagecontent request in the browser (DevTools > Network > pagecontent). `product` is the /docs/<PRODUCT> key used for folder names and source links; when it is unknown the library name is used. `all_versions: true` crawls every maintained release instead of the latest only.",
+  "EWM": {
+    "product": "SAP_EXTENDED_WAREHOUSE_MANAGEMENT",
+    "deliverable": "41810909",
+    "seed": "4ecb88b8b2422afee10000000a42189e.html",
+    "all_versions": true
+  },
+  "SD-SLS": {
+    "product": "SD",
+    "deliverable": "23795396",
+    "seed": "a764b65334e6b54ce10000000a174cb4.html"
+  },
+  "SD": {
+    "product": "SD",
+    "deliverable": "23795398",
+    "seed": "ec24ba53422bb54ce10000000a174cb4.html"
+  },
+  "MM": {
+    "product": "MM",
+    "deliverable": "23795315",
+    "seed": "94a2c353b677b44ce10000000a174cb4.html"
+  },
+  "LE": {
+    "product": "LE",
+    "deliverable": "23795292",
+    "seed": "ea17bf53d25ab64ce10000000a174cb4.html"
+  },
+  "QM": {
+    "product": "QM",
+    "deliverable": "23795380",
+    "seed": "28dbf75305610114e10000000a174cb4.html"
+  },
+  "PP": {
+    "product": "PP",
+    "deliverable": "23795365",
+    "seed": "3adbf75305610114e10000000a174cb4.html"
+  },
+  "LO-SGT": {
+    "product": "LO-SGT",
+    "deliverable": "23795462",
+    "seed": "50d69e52c406215ce10000000a44538d.html"
+  },
+  "LO": {
+    "product": "LO",
+    "deliverable": "23795290",
+    "seed": "6046c753b1081d4be10000000a174cb4.html"
+  },
+  "TM": {
+    "product": "TM",
+    "deliverable": "22068974",
+    "seed": "3dbac2009df0459da845e03e6802817f.html"
+  },
+  "XAPP": {
+    "product": "XAPP",
+    "deliverable": "23795010",
+    "seed": "b49ae2bf06304afd84d377489bd9b7de.html"
+  },
+  "AFC": {
+    "product": "AFC",
+    "deliverable": "25273576",
+    "seed": "40ba1c955c0e41b096842008801308de.html"
+  },
+  "ACC": {
+    "product": "ACC",
+    "deliverable": "23794999",
+    "seed": "8675d7531a4d424de10000000a174cb4.html"
+  },
+  "IND": {
+    "product": "IND",
+    "deliverable": "23795940",
+    "seed": "c2daf75305610114e10000000a174cb4.html"
+  },
+  "MDG": {
+    "product": "MDG",
+    "deliverable": "23795436",
+    "seed": "7729ad50e6542f3ce10000000a44538d.html"
+  },
+  "FI": {
+    "product": "FI",
+    "deliverable": "",
+    "seed": ""
+  }
+}

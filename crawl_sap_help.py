@@ -197,19 +197,23 @@ def releases_of(deliverable_id: str, include_oom: bool = False) -> list[dict]:
 
 
 def crawl_version(release: dict, args: argparse.Namespace) -> dict:
-    version = str(release.get("v"))
     deliverable_id = str(release["id"])
-    target = Path(args.corpus) / args.product / f"EWM-{version}"
-    target.mkdir(parents=True, exist_ok=True)
     seed = release.get("p") or DEFAULTS["seed"]
 
-    log(f"[{version}] deliverable {deliverable_id}: reading table of contents...")
+    log(f"[{release.get('v') or '?'}] deliverable {deliverable_id}: reading table of contents...")
     try:
         page = fetch_page(deliverable_id, seed, with_info=True)
     except Exception as exc:  # noqa: BLE001
-        log(f"[{version}] FAILED to read TOC: {exc}")
-        return {"version": version, "topics": 0, "saved": 0, "skipped": 0, "failed": 1}
+        log(f"[{release.get('v') or '?'}] FAILED to read TOC: {exc}")
+        return {
+            "version": str(release.get("v") or "?"), "topics": 0, "saved": 0,
+            "skipped": 0, "failed": 1, "chars": 0,
+        }
     deliverable = page.get("deliverable") or {}
+    # The document itself knows its version; that is the honest folder name.
+    version = str(release.get("v") or deliverable.get("version") or "unknown")
+    target = Path(args.corpus) / args.product / f"{args.library}-{version}"
+    target.mkdir(parents=True, exist_ok=True)
     entries = flatten(deliverable.get("fullToc") or [])
     if args.limit:
         entries = entries[: args.limit]
@@ -276,9 +280,19 @@ def crawl_version(release: dict, args: argparse.Namespace) -> dict:
         for future in as_completed(futures):
             future.result()
     elapsed = time.monotonic() - started
+    missing = [
+        {"title": entry["title"], "file_path": entry["u"], "breadcrumb": " > ".join(entry["breadcrumb"])}
+        for index, entry in enumerate(entries, start=1)
+        if not (target / f"{index:04d}-{slug(entry['title'])}.md").exists()
+    ]
+    if missing:
+        (target / "_missing.json").write_text(
+            json.dumps(missing, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     log(
         f"[{version}] done: {counters['saved']} saved, {counters['skipped']} skipped, "
-        f"{counters['failed']} failed | {counters['chars']:,} chars | {elapsed:.0f}s"
+        f"{counters['failed']} failed ({len(missing)} topics still missing) | "
+        f"{counters['chars']:,} chars | {elapsed:.0f}s"
     )
     return {"version": version, "topics": len(entries), **counters}
 
@@ -288,6 +302,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--product", default=DEFAULTS["product"])
+    parser.add_argument("--library", default="EWM", help="Short name used for the corpus folders, e.g. EWM or MM.")
     parser.add_argument("--deliverable", default=DEFAULTS["deliverable"], help="numeric deliverable id")
     parser.add_argument("--seed", default=DEFAULTS["seed"], help="topic file path used as TOC seed")
     parser.add_argument("--label", default=None, help="version label for the output folder (single version mode)")
@@ -297,9 +312,20 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=3, help="concurrent requests (default 3)")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between requests per worker")
     parser.add_argument("--limit", type=int, default=0, help="crawl at most N topics per version")
+    parser.add_argument("--identify", action="store_true", help="Print what a deliverable id is and exit.")
     parser.add_argument("--force", action="store_true", help="re-download existing files")
     parser.add_argument("--corpus", default=str(DEFAULT_CORPUS))
     args = parser.parse_args()
+
+    if args.identify:
+        page = fetch_page(args.deliverable, args.seed, with_info=True)
+        deliverable = page.get("deliverable") or {}
+        entries = flatten(deliverable.get("fullToc") or [])
+        print(f"title:   {deliverable.get('title')}")
+        print(f"version: {deliverable.get('version')}")
+        print(f"loio:    {deliverable.get('loio')}")
+        print(f"topics:  {len(entries)}")
+        return 0
 
     if args.all_versions or args.versions:
         releases = releases_of(args.deliverable, include_oom=args.include_oom)
@@ -308,13 +334,19 @@ def main() -> int:
             releases = [r for r in releases if str(r.get("v")) in wanted]
         log(f"releases to crawl: {[r.get('v') for r in releases]}")
     else:
+        # Single version: name the folder with the real release label, not "current".
+        label, seed = args.label, args.seed
+        if not label:
+            try:
+                for release in releases_of(args.deliverable, include_oom=True):
+                    if str(release.get("id")) == str(args.deliverable):
+                        label = str(release.get("v"))
+                        seed = release.get("p") or seed
+                        break
+            except Exception:  # noqa: BLE001 - labelling is best effort
+                label = None
         releases = [
-            {
-                "id": args.deliverable,
-                "v": args.label or "current",
-                "p": args.seed,
-                "n": args.label or "current",
-            }
+            {"id": args.deliverable, "v": label, "p": seed, "n": label or "latest"}
         ]
 
     results = []
