@@ -196,6 +196,27 @@ def releases_of(deliverable_id: str, include_oom: bool = False) -> list[dict]:
     return sorted(by_version.values(), key=sort_key)
 
 
+def raw_releases(deliverable_id: str) -> list[dict]:
+    return fetch_deliverable_info(deliverable_id).get("releases") or []
+
+
+def resolve_seed(deliverable_id: str, seed: str | None) -> str:
+    """Find the root page of a deliverable from its release list when none was captured."""
+    if seed:
+        return seed
+    try:
+        releases = raw_releases(deliverable_id)
+    except Exception:  # noqa: BLE001 - best effort
+        releases = []
+    for release in releases:
+        if str(release.get("id")) == str(deliverable_id) and release.get("p"):
+            return str(release["p"])
+    for release in releases:
+        if release.get("p"):
+            return str(release["p"])
+    return DEFAULTS["seed"]
+
+
 def crawl_version(release: dict, args: argparse.Namespace) -> dict:
     deliverable_id = str(release["id"])
     seed = release.get("p") or DEFAULTS["seed"]
@@ -304,7 +325,7 @@ def main() -> int:
     parser.add_argument("--product", default=DEFAULTS["product"])
     parser.add_argument("--library", default="EWM", help="Short name used for the corpus folders, e.g. EWM or MM.")
     parser.add_argument("--deliverable", default=DEFAULTS["deliverable"], help="numeric deliverable id")
-    parser.add_argument("--seed", default=DEFAULTS["seed"], help="topic file path used as TOC seed")
+    parser.add_argument("--seed", default=None, help="Topic file path used as TOC seed (resolved automatically if omitted).")
     parser.add_argument("--label", default=None, help="version label for the output folder (single version mode)")
     parser.add_argument("--all-versions", action="store_true", help="crawl every listed release")
     parser.add_argument("--versions", default=None, help="comma separated versions, e.g. 2023.000,2025.002")
@@ -318,7 +339,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.identify:
-        page = fetch_page(args.deliverable, args.seed, with_info=True)
+        page = fetch_page(args.deliverable, resolve_seed(args.deliverable, args.seed), with_info=True)
         deliverable = page.get("deliverable") or {}
         entries = flatten(deliverable.get("fullToc") or [])
         print(f"title:   {deliverable.get('title')}")
@@ -336,15 +357,16 @@ def main() -> int:
     else:
         # Single version: name the folder with the real release label, not "current".
         label, seed = args.label, args.seed
-        if not label:
+        if not label or not seed:
             try:
                 for release in releases_of(args.deliverable, include_oom=True):
                     if str(release.get("id")) == str(args.deliverable):
-                        label = str(release.get("v"))
-                        seed = release.get("p") or seed
+                        label = label or str(release.get("v"))
+                        seed = seed or release.get("p")
                         break
             except Exception:  # noqa: BLE001 - labelling is best effort
-                label = None
+                pass
+        seed = resolve_seed(args.deliverable, seed)
         releases = [
             {"id": args.deliverable, "v": label, "p": seed, "n": label or "latest"}
         ]

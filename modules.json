@@ -46,6 +46,18 @@
     "deliverable": "23795290",
     "seed": "6046c753b1081d4be10000000a174cb4.html"
   },
+  "LE-SHP": {
+    "product": "LE-SHP",
+    "deliverable": "23795467"
+  },
+  "SD-BIL": {
+    "product": "SD-BIL",
+    "deliverable": "23795036"
+  },
+  "SD-BF": {
+    "product": "SD-BF",
+    "deliverable": "23795033"
+  },
   "TM": {
     "product": "TM",
     "deliverable": "22068974",
@@ -78,7 +90,18 @@
   },
   "FI": {
     "product": "FI",
-    "deliverable": "",
-    "seed": ""
+    "deliverable": "23795210"
+  },
+  "FI-B": {
+    "product": "FI",
+    "deliverable": "23795211"
+  },
+  "FI-C": {
+    "product": "FI",
+    "deliverable": "23795212"
+  },
+  "FI-GEN": {
+    "product": "FI",
+    "deliverable": "23795213"
   }
 }

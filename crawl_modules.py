@@ -48,17 +48,18 @@ def main() -> int:
         if config is None:
             print(f"[{library}] not in modules.json - skipped")
             continue
-        if not config.get("deliverable") or not config.get("seed"):
-            print(f"[{library}] skipped: capture one pagecontent URL for this module first")
+        if not config.get("deliverable"):
+            print(f"[{library}] skipped: no deliverable id yet (see modules.json)")
             continue
         command = [
             sys.executable, str(ROOT / "crawl_sap_help.py"),
             "--product", config.get("product") or library,
             "--library", library,
             "--deliverable", str(config["deliverable"]),
-            "--seed", config["seed"],
             "--workers", str(args.workers),
         ]
+        if config.get("seed"):
+            command += ["--seed", config["seed"]]
         if args.all_versions:
             command.append("--all-versions")
             if args.include_oom:
