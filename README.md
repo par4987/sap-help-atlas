@@ -37,6 +37,10 @@ Each EWM release is about 1.2M tokens, so three releases still fit in one Savant
 | All releases | ~15.75M tokens |
 | Cumulative knowledge document | 7.82M chars - estimated ~1.95M tokens, the API counted 2.59M - fits in one request |
 
+Across the whole corpus - EWM plus 22 other documentation sets (SD, SD-SLS, SD-BIL, SD-BF, LE,
+LE-SHP, LO, LO-SGT, MM, TM, QM, PP, MDG, ACC, XAPP, AFC, IND, FI in four sets, FSCM) - the current
+versions sum to about 5.5M tokens: any 3-4 modules still fit in one request, all of them do not.
+
 The chars/4 estimate is only an estimate: measured runs came 4% to 30% above it, depending on
 the document (diffs and tables tokenise worse than prose). Budget with the higher number.
 

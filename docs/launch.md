@@ -32,6 +32,11 @@ Fill in the repo URL and your handle.
 > Repo: https://github.com/par4987/sap-help-atlas
 > #BuiltWithSavant #contest
 
+## Assets
+
+- `docs/assets/sap-help-atlas-card.png` - launch card (13 releases, ~1.2M tokens per release).
+- The answer documents under `answers/` are local only (SAP's content): screenshot one for the demo.
+
 ## 90-second demo script
 
 | Time | On screen | Voice-over |
