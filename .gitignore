@@ -3,6 +3,7 @@ corpus/
 knowledge/
 answers/
 scratch/
+ablation/
 
 # Python
 __pycache__/

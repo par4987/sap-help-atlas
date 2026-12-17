@@ -153,6 +153,25 @@ All of these are single requests over the corpus:
 - `--version 2023.003 --topic putaway`: procedure, apps (`Process Warehouse Tasks - Putaway`
   F4150, `Confirm Warehouse Tasks`, RF), Customizing and prerequisites, each claim cited.
 
+## Does the long context do the real work? (ablation)
+
+Same question, same model (`subq-savant-1.4`, effort high), same prompt, same source corpus -
+only the amount of context differs. Question: *"in which versions did the putaway process
+change, and how?"*.
+
+| | Whole history in one request | Retrieval only (TF-IDF, 32k budget) |
+| --- | ---: | ---: |
+| Input tokens | 2,594,601 | 36,868 |
+| Cost | ~US$0.033 | ~US$0.006 |
+| Releases with documented putaway changes reported | **8** | **1** (truncated) |
+
+With everything in context the answer walks eight releases with a before/after per change. With
+retrieval it reports one diff block and states its own limit: "no diff evidence for
+2021.002-2025.002". A better retriever (embeddings, reranking) would recover more, but the
+question is exhaustive ("every change") and retrieval returns a fixed budget of chunks no matter
+how much changed. Counts read from the two answers; `retrieve.py` builds the retrieved subset and
+`ask_sap_help.py` answers both ways.
+
 ## Design notes
 
 - **Version selection is a first-class argument.** `--from/--to` automatically packs only the
