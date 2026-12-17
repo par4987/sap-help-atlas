@@ -24,6 +24,10 @@ Fill in the repo URL and your handle.
 > - "how is putaway processed in 2023 FPS03?"
 > - "what changed for a client upgrading 2023 FPS03 -> 2025 FPS02?"
 > - "which functionality disappeared since 2021, and what replaced it?"
+> - "what breaks if you split the same history into 32k retrieved chunks?"
+>
+> The last one is the point. Same model, same question, whole history vs retrieval: with
+> everything in context the putaway history lists 8 releases, with retrieval 1.
 >
 > Answers come back version by version, with app names, transactions and topic citations.
 > The regex baseline cannot answer any of those: a removal is an absence, and you cannot
