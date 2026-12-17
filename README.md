@@ -183,6 +183,7 @@ how much changed. Counts read from the two answers; `retrieve.py` builds the ret
 - **Resumable by design.** Files already on disk are skipped; an interrupted crawl or run keeps
   everything it had.
 - **No hidden data.** The corpus is fetched from public endpoints into a local, gitignored folder.
+- **Model override for comparisons:** `ask_sap_help.py` reads `SUBQ_BASE_URL`, `SUBQ_MODEL` and `SUBQ_API_KEY`, so any OpenAI-compatible model can answer the same packed context. Compare at equal context, or vary one model's context - never both at once.
 
 ## Limits
 
